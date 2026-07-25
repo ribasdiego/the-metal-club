@@ -81,9 +81,9 @@ header{position:sticky;top:0;z-index:40;background:rgba(20,24,28,.96);backdrop-f
 .pcov{position:relative;aspect-ratio:1/1;border-radius:6px;overflow:hidden;background:var(--card2)}
 .pcov img{width:100%;height:100%;object-fit:cover}
 .pcov .fb{width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:30px;color:#fff}
-.pcov .pl{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.35);opacity:0;transition:opacity .15s;cursor:pointer;font-size:30px;color:#fff}
-.pcov:hover .pl{opacity:1}
-.pcov .pl.on{opacity:1;background:rgba(224,20,43,.35)}
+.pcov .plbadge{position:absolute;left:8px;bottom:8px;width:34px;height:34px;border-radius:50%;background:rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.35);color:#fff;display:flex;align-items:center;justify-content:center;font-size:14px;padding-left:2px;cursor:pointer;transition:background .15s,transform .1s;z-index:3}
+.pcov .plbadge:hover{background:var(--red);border-color:var(--red);transform:scale(1.08)}
+.pcov .plbadge.on{background:var(--red);border-color:var(--red);padding-left:0}
 .pcov .pg{position:absolute;left:0;right:0;bottom:0;height:3px;background:rgba(255,255,255,.15);display:none}
 .pcov .pg.on{display:block}.pcov .pg i{display:block;height:100%;width:0;background:var(--red)}
 .pact{display:flex;gap:6px;margin-top:7px}
@@ -200,6 +200,7 @@ let LANG="pt";
 const bands=CATALOG.bands, colors=CATALOG.styleColors, arms=ASSETS.arms;
 const $=(s)=>document.querySelector(s);
 function t(k){return STR[LANG][k];}
+const PICK='<svg viewBox="0 0 24 24" width="15" height="15" style="vertical-align:-2px"><path d="M12 3C8 3 4.5 4.9 4.5 8.6c0 4 4 9.4 7.5 12.4 3.5-3 7.5-8.4 7.5-12.4C19.5 4.9 16 3 12 3z" fill="currentColor"/></svg>';
 
 /* ---- vectors / recommender ---- */
 const tagset=b=>[...b.tags,"style:"+b.style,"sub:"+b.sub];
@@ -313,7 +314,7 @@ $("#audio").addEventListener("ended",stopAudio);
 
 /* ---- feedback ---- */
 function feedback(a,item){ const b=item.band,tr=item.track,v=BVEC[b.id];
-  if(a==="like"){addI(profile,v,0.5);toast("♥ "+b.name);}
+  if(a==="like"){addI(profile,v,0.5);toast("🎸 "+b.name);}
   else if(a==="save"){addI(profile,v,0.7);if(!saved.find(s=>s.tid===tr.id))saved.unshift({tid:tr.id,title:tr.title,band:b.name,bid:b.id});toast("★ "+tr.title);}
   else if(a==="skip"){addI(profile,v,-0.4);}
   counts[a]=(counts[a]||0)+1; logInt(b.style,a);
@@ -326,11 +327,11 @@ function poster(item,opts){ opts=opts||{}; const b=item.band,tr=item.track;
   const d=document.createElement("div"); d.className="poster";
   const why = item.explore?('✦ '+t("exploring")):(item.why&&item.why.length?(t("because")+": "+item.why.join(", ")):b.style);
   d.innerHTML='<div class="pcov"><div class="fb" style="background:linear-gradient(135deg,'+colors[b.style]+'55,'+colors[b.style]+'aa)">'+b.name[0]+'</div>'
-    +'<div class="pl">▶</div><div class="pg"><i></i></div></div>'
+    +'<div class="plbadge" title="'+t("play")+'">▶</div><div class="pg"><i></i></div></div>'
     +'<div class="ptt">'+tr.title+'</div><div class="pbd">'+b.name+'</div>'
     +(opts.why!==false?'<div class="pwhy'+(item.explore?" exp":"")+'">'+why+'</div>':'')
-    +'<div class="pact"><button class="pa like" title="'+t("like")+'">♥</button><button class="pa save" title="'+t("save")+'">★</button><button class="pa skip" title="'+t("skip")+'">✕</button></div>';
-  const cov=d.querySelector(".pcov"), pl=d.querySelector(".pl"), pg=d.querySelector(".pg"), fb=d.querySelector(".fb");
+    +'<div class="pact"><button class="pa like" title="'+t("like")+'">'+PICK+'</button><button class="pa save" title="'+t("save")+'">★</button><button class="pa skip" title="'+t("skip")+'">✕</button></div>';
+  const cov=d.querySelector(".pcov"), pl=d.querySelector(".plbadge"), pg=d.querySelector(".pg"), fb=d.querySelector(".fb");
   cov._load=()=>getTrack(b,tr).then(r=>{if(r&&r.cover){const img=document.createElement("img");img.alt="";img.src=r.cover;fb.replaceWith(img);}});
   io.observe(cov);
   pl.onclick=()=>playTrack(b,tr,pl,pg);
