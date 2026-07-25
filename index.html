@@ -14,7 +14,7 @@ img{display:block}
 /* header */
 header{position:sticky;top:0;z-index:40;background:rgba(20,24,28,.96);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
 .hd{display:flex;align-items:center;justify-content:space-between;gap:12px;height:58px}
-.logo{height:30px}
+.logo{height:30px;cursor:pointer}
 .hd-right{display:flex;align-items:center;gap:10px}
 .langsel{display:flex;gap:3px}
 .langsel button{background:transparent;border:1px solid var(--line);color:var(--muted);padding:4px 8px;border-radius:6px;font-size:11px;cursor:pointer;font-weight:700}
@@ -566,6 +566,7 @@ function reset(){ stopAudio(); seeds=new Set();profile={};acted=new Set();saved=
   counts={like:0,save:0,skip:0,play:0};playedIds=new Set();interactions=[];attended=[];activeDates=new Set();
   $("#app").classList.add("hidden"); $("#onb").classList.remove("hidden"); renderOnb(); window.scrollTo(0,0); }
 
+$("#logo").onclick=()=>{ if(view!=="onb"){ view="home"; stopAudio(); renderApp(); window.scrollTo(0,0); } };
 $("#menuBtn").onclick=()=>{renderMenu();$("#menu").classList.add("on");};
 $("#menu").onclick=e=>{if(e.target.id==="menu")$("#menu").classList.remove("on");};
 $("#btnStart").onclick=start;
